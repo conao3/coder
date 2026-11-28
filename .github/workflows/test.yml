@@ -1,0 +1,35 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  paiza:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contests/paiza
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.15"
+      - name: Install Poetry
+        run: pipx install poetry==2.5.1
+      - name: Check pyproject.toml and poetry.lock
+        run: |
+          poetry env use python3.15
+          poetry check --lock
+      - name: Run each solution on its sample inputs
+        run: |
+          set -euo pipefail
+          for input in q_*_*.txt; do
+            solution="${input%_*}.py"
+            echo "::group::$solution < $input"
+            poetry run python "$solution" < "$input"
+            echo "::endgroup::"
+          done
